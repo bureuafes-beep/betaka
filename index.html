@@ -43,6 +43,10 @@ th{background:rgba(0,99,58,.14)}
  thead{display:table-header-group} tr{break-inside:avoid}
  .sign{display:flex;justify-content:flex-end;break-inside:avoid;margin-top:12px}
 }
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi{grid-template-columns:repeat(6,1fr);margin-bottom:10px}
+.card{border:1px solid #9bb8a8;border-radius:12px;padding:8px;break-inside:avoid}
+.row{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12px;text-align:right}
+.row>i{width:12px;height:12px}.row span{width:38%}.row em{flex:1;background:#eee;height:12px}.row em i{display:block;height:100%}
 </style>
 </head>
 <body>
@@ -50,11 +54,12 @@ th{background:rgba(0,99,58,.14)}
 <header><h2>الجمهورية الجزائرية الديمقراطية الشعبية</h2><h3>وزارة التربية الوطنية</h3><div id="dirTitle">بطاقة المتابعة البيداغوجية</div></header>
 <main>
 <section id="login">
+ <a href="report.html"><button class="alt">📊 التقرير الفصلي للمفتش</button></a>
  <h3>تسجيل الدخول</h3>
  <div class="bar"><label>اسم المستخدم<input id="u"></label><label>كلمة المرور<input id="p" type="password"></label><button id="go"><span class="ic" aria-hidden="true">🔑</span>دخول</button></div>
 </section>
 <div id="app" hidden>
- <div class="bar"><b id="who"></b><button class="alt" onclick="location.reload()"><span class="ic" aria-hidden="true">🚪</span>خروج</button></div>
+ <div class="bar"><a href="report.html"><button>📊 التقرير الفصلي</button></a><b id="who"></b><button class="alt" onclick="sessionStorage.removeItem('s');location.href='index.html'"><span class="ic" aria-hidden="true">🚪</span>خروج</button></div>
  <section>
   <nav id="tabs"></nav>
   <div class="bar">
@@ -66,11 +71,13 @@ th{background:rgba(0,99,58,.14)}
  </section>
  <section>
   <h3>العمليات المسجلة</h3>
-  <div class="bar"><select id="fTab"></select><select id="fOwner"></select><button id="pdf"><span class="ic" aria-hidden="true">📄</span>إصدار PDF</button><span id="sum"></span></div>
+  <div class="bar"><select id="fTab"></select><select id="fOwner"></select><button id="pdf"><span class="ic" aria-hidden="true">📄</span>إصدار PDF</button><button class="alt" id="xls">📗 تصدير Excel</button><span id="sum"></span></div>
   <small>تُعرض وتُطبع عمليات الموسم والفصل المحددين أعلاه.</small>
   <div class="scroll" id="list"></div>
  </section>
  <section id="admin" hidden>
+  <h3>التقرير الإحصائي الإجمالي</h3>
+  <div class="bar"><label>الفترة<select id="scope"><option value="">الفصل المحدد أعلاه<option value="year">الموسم كاملا</select></label><button id="stats">📊 إصدار التقرير الإحصائي PDF</button></div>
   <h3>إعدادات مدير النظام</h3>
   <div class="bar">
    <label>الولاية (المديرية المعنية)<input id="wilaya"></label>
@@ -83,6 +90,7 @@ th{background:rgba(0,99,58,.14)}
    <label>اسم المستخدم<input id="nu"></label><label>الاسم واللقب<input id="nn"></label>
    <label>كلمة المرور<input id="np" type="password" placeholder="8 أحرف"></label>
    <label>المرحلة التعليمية<select id="ns"></select></label>
+   <label>تخصص المفتش<select id="nsp"></select></label>
    <label>الحالة<select id="na"><option value="1">مفعّل<option value="0">معطّل</select></label>
    <button id="saveUser"><span class="ic" aria-hidden="true">👤</span>حفظ الحساب</button>
   </div>
@@ -91,9 +99,21 @@ th{background:rgba(0,99,58,.14)}
 </div>
 </main>
 <div id="report"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
+function excel(name, sheets) {
+  if (!window.XLSX) return alert('تعذر تحميل مكتبة Excel، تحقق من الاتصال');
+  const wb = XLSX.utils.book_new();
+  wb.Workbook = {Views: [{RTL: true}]};
+  sheets.forEach(([title, data]) => {
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    ws['!cols'] = Array(12).fill({wch: 22});
+    XLSX.utils.book_append_sheet(wb, ws, title.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31));
+  });
+  XLSX.writeFile(wb, name + '.xlsx');
+}
 // ▼▼ الصق رابط تطبيق الويب (المنتهي بـ /exec) بين علامتي التنصيص ▼▼
-const API = 'https://script.google.com/macros/s/AKfycbymnsEI53iu0KHoN1HZyG72DJZt_1eFw5ZcC-3dK6IR_QE1huF25l58getBhsRkUuYM5w/exec';
+const API = 'https://script.google.com/macros/s/AKfycbw0nHdGrJhwhSf4s16hF2WmUU3-ZzwwATo8LEPyRLDweULqc1BTnQ4SR184nVQg1zKekw/exec';
 const TABS = ['ابتدائي','متوسط','ثانوي','التسيير الإداري والمالي','المديرية والإدارة المركزية'];
 const LEVELS = {[TABS[3]]:['جميع المستويات','ابتدائي','متوسط','ثانوي'], [TABS[4]]:['المديرية ونشاطات أخرى','الإدارة المركزية']};
 const COLS = [['spec','التخصص'],['topic','موضوع العملية'],['target','الفئة المستهدفة'],['m','ذ','number'],['f','إ','number'],['from','من','date'],['to','إلى','date'],['days','المدة (أيام)','number'],['place','مكان الإنجاز'],['supervision','التأطير']];
@@ -157,15 +177,30 @@ async function load() {
   $('fOwner').innerHTML = '<option value="">كل المفتشين</option>' + db.users.map(u => `<option value="${esc(u.user)}">${esc(u.name)}</option>`).join('');
   $('fOwner').value = keep; $('fOwner').hidden = me.role !== 'admin';
   $('users').innerHTML = db.users.map(u => `<button class="alt" data-u="${esc(u.user)}">${esc(u.name)} — ${esc(u.stage || 'دون مرحلة')} (${u.active==='1'?'مفعّل':'معطّل'})</button> `).join('');
+  drawSpecs($('nsp').value);
   drawList();
 }
-$('go').onclick = e => run(e.target, async () => {
-  me = await api('login', {user: $('u').value.trim(), pass: $('p').value});
+async function enter() {
   $('login').hidden = true; $('app').hidden = false; $('admin').hidden = me.role !== 'admin';
   $('who').textContent = me.name;
   await load();
   $('send').disabled = !allowed().length;
+}
+$('go').onclick = e => run(e.target, async () => {
+  me = await api('login', {user: $('u').value.trim(), pass: $('p').value});
+  sessionStorage.setItem('s', JSON.stringify({me, api: API}));
+  if (location.hash === '#report') return location.assign('report.html');
+  await enter();
 });
+const SPECS = ['تربوي','إداري','تسيير مالي ومادي','توجيه وإرشاد مدرسي ومهني'];
+function drawSpecs(value) {
+  const all = [...new Set([...SPECS, ...(db?.users || []).map(u => u.spec), value].filter(Boolean))];
+  $('nsp').innerHTML = opts(all, 'اختر التخصص') + '<option value="+">➕ إضافة تخصص آخر</option>';
+  $('nsp').value = value || '';
+}
+$('nsp').onchange = () => { if ($('nsp').value === '+') drawSpecs((prompt('اسم التخصص الجديد') || '').trim()); };
+const saved = JSON.parse(sessionStorage.getItem('s') || 'null');
+if (saved && location.hash !== '#report') { me = saved.me; enter().catch(() => { sessionStorage.removeItem('s'); location.reload(); }); }
 $('ns').innerHTML = opts(TABS, 'اختر المرحلة') + '<option value="الكل">جميع المراحل</option>';
 $('tabs').onclick = e => { if (e.target.dataset.t) { tab = e.target.dataset.t; drawEntry(); } };
 $('entry').oninput = e => { const tr = e.target.closest('tr'); drafts[tab][tr.dataset.i][e.target.dataset.k] = e.target.value; };
@@ -180,9 +215,9 @@ $('send').onclick = e => run(e.target, async () => {
 ['year','term','fTab','fOwner'].forEach(i => $(i).onchange = () => db && drawList());
 $('list').onclick = e => { const id = e.target.dataset.del; if (id && confirm('حذف هذه العملية؟')) run(e.target, async () => { await api('del', {id}); await load(); }); };
 $('saveSet').onclick = e => run(e.target, async () => { await api('settings', {values: {wilaya: $('wilaya').value.trim(), service: $('service').value, office: $('office').value}}); await load(); alert('تم الحفظ'); });
-$('users').onclick = e => { const u = db.users.find(x => x.user === e.target.dataset.u); if (u) { $('nu').value = u.user; $('nn').value = u.name; $('na').value = u.active; $('ns').value = u.stage || ''; } };
+$('users').onclick = e => { const u = db.users.find(x => x.user === e.target.dataset.u); if (u) { $('nu').value = u.user; $('nn').value = u.name; $('na').value = u.active; $('ns').value = u.stage || ''; drawSpecs(u.spec); } };
 $('saveUser').onclick = e => run(e.target, async () => {
-  await api('user', {user: $('nu').value.trim(), name: $('nn').value.trim(), pass: $('np').value, active: $('na').value, stage: $('ns').value});
+  await api('user', {user: $('nu').value.trim(), name: $('nn').value.trim(), pass: $('np').value, active: $('na').value, stage: $('ns').value, spec: $('nsp').value});
   $('np').value = ''; await load(); alert('تم حفظ الحساب');
 });
 $('pdf').onclick = async () => {
@@ -195,6 +230,64 @@ $('pdf').onclick = async () => {
     `<div class="sign"><div>${esc(s.wilaya)} في: ${new Date().toLocaleDateString('en-GB')}<br><b>مدير التربية</b></div></div>`;
   window.print();
 };
+$('xls').onclick = () => {
+  const rs = shown();
+  if (!rs.length) return alert('لا توجد عمليات للتصدير');
+  excel('العمليات ' + $('year').value + ' الفصل ' + $('term').value, TABS.map(t => [t, rs.filter(r => r.tab === t)]).filter(x => x[1].length)
+    .map(([t, a]) => [t, [['المستوى', ...COLS.map(c => c[1])], ...a.map(r => [r.level, ...COLS.map(c => c[2] === 'number' && r[c[0]] !== '' ? Number(r[c[0]]) : r[c[0]])])]]));
+};
+const COLORS = ['#00633a','#b3202a','#e0a100','#1f6fb2','#7b4fa3','#0e8c8c','#c96a1b','#6b7a70'];
+function group(list, key, val = () => 1) {
+  const g = {};
+  list.forEach(x => { const k = String(key(x) || 'غير محدد').trim(); g[k] = (g[k] || 0) + val(x); });
+  return Object.entries(g).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
+}
+function chart(title, data, pie) {
+  const sum = data.reduce((s, d) => s + d[1], 0);
+  if (!sum) return '';
+  const pct = n => Math.round(n * 100 / sum) + '%', max = data[0][1];
+  let at = 25, body;
+  if (pie) body = '<svg viewBox="0 0 42 42" width="170">' + data.map((d, i) => {
+      const p = d[1] * 100 / sum, c = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${COLORS[i % 8]}" stroke-width="10" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${at}"/>`;
+      at -= p; return c;
+    }).join('') + '</svg>' + data.map((d, i) => `<div class="row"><i style="background:${COLORS[i % 8]}"></i>${esc(d[0])}: ${d[1]} (${pct(d[1])})</div>`).join('');
+  else body = data.slice(0, 10).map((d, i) => `<div class="row"><span>${esc(d[0])}</span><em><i style="width:${d[1] * 100 / max}%;background:${COLORS[i % 8]}"></i></em><b>${d[1]}</b></div>`).join('');
+  return `<div class="card"><h3>${title}</h3>${body}<p>الصدارة: <b>${esc(data[0][0])}</b> بـ ${data[0][1]} من ${sum} (${pct(data[0][1])}).</p></div>`;
+}
+$('stats').onclick = e => run(e.target, async () => {
+  const rep = await api('reports'), year = $('year').value.trim(), term = $('scope').value ? '' : $('term').value;
+  const match = r => r.year === year && (!term || r.term === term);
+  const ops = db.records.filter(match), users = Object.fromEntries(db.users.map(u => [u.user, u]));
+  const visits = [], kinds = {graded: 'تفتيش بعلامة', ungraded: 'إرشاد وتوجيه', confirm: 'تثبيت'};
+  const reports = rep.reports.filter(match);
+  reports.forEach(r => {
+    const d = JSON.parse(r.data), add = (kind, n) => { for (let i = 0; i < n; i++) visits.push({owner: r.owner, subject: d.info.subject, kind}); };
+    Object.entries(kinds).forEach(([k, label]) => add(label, (d.rows[k] || []).filter(o => Object.values(o).some(Boolean)).length));
+    add('استثنائية', +d.text.special || 0);
+  });
+  if (!ops.length && !visits.length) throw new Error('لا توجد بيانات للفترة المحددة');
+  const all = [...ops.map(o => ({owner: o.owner, subject: o.spec})), ...visits];
+  const inspectors = db.users.filter(u => u.role !== 'admin' && u.active === '1');
+  const active = new Set([...all, ...reports].map(x => x.owner));
+  const kpi = [['عمليات التكوين', ops.length], ['المستفيدون', total(ops)], ['أيام التكوين', ops.reduce((s, o) => s + (+o.days || 0), 0)],
+    ['زيارات التفتيش', visits.length], ['التقارير الفصلية', reports.length], ['المفتشون النشطون', `${inspectors.filter(u => active.has(u.user)).length} / ${inspectors.length}`]];
+  const s = db.settings;
+  $('report').innerHTML = `<h2>الجمهورية الجزائرية الديمقراطية الشعبية</h2><h3>وزارة التربية الوطنية</h3>
+    <div style="text-align:right;font-weight:700">مديرية التربية لولاية ${esc(s.wilaya)}<br>${esc(s.service || 'مصلحة التكوين والتفتيش')}<br>${esc(s.office ?? 'مكتب التكوين والتفتيش')}</div>
+    <h2>التقرير الإحصائي الإجمالي: ${term ? 'الفصل ' + esc(term) : 'الموسم كاملا'} ${esc(year)}</h2>
+    <div class="grid kpi">${kpi.map(k => `<div class="card"><h2>${k[1]}</h2>${k[0]}</div>`).join('')}</div><div class="grid">` +
+    chart('عمليات التكوين حسب المرحلة', group(ops, o => o.tab), true) +
+    chart('المستفيدون حسب المرحلة', group(ops, o => o.tab, o => (+o.m || 0) + (+o.f || 0))) +
+    chart('المستفيدون حسب الجنس', group(ops.flatMap(o => [['ذكور', +o.m || 0], ['إناث', +o.f || 0]]), x => x[0], x => x[1]), true) +
+    chart('النشاط حسب تخصص المفتش', group(all, x => users[x.owner]?.spec), true) +
+    chart('المفتشون حسب التخصص', group(inspectors, u => u.spec), true) +
+    chart('المفتشون حسب المرحلة', group(inspectors, u => u.stage === 'الكل' ? 'جميع المراحل' : u.stage), true) +
+    chart('أنواع زيارات التفتيش', group(visits, v => v.kind), true) +
+    chart('أكثر المواد أو التخصصات نشاطا', group(all, x => x.subject)) +
+    chart('أكثر المفتشين نشاطا', group(all, x => users[x.owner]?.name)) +
+    '</div><p>النشاط = عدد عمليات التكوين المسجلة + عدد زيارات التفتيش في التقارير الفصلية.</p>';
+  window.print();
+});
 </script>
 </body>
 </html>

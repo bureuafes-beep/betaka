@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التقرير الفصلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#00633a;--r:#b3202a;--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.8)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Tajawal,sans-serif;color:#10261b;background:linear-gradient(135deg,#cfeadb,#eef6f1 50%,#f6d9d6) fixed}
+.shapes{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.shapes i{position:absolute;width:var(--s);height:var(--s);top:var(--y);left:var(--x);border-radius:var(--br,50%);background:linear-gradient(145deg,var(--c),transparent);border:1px solid var(--edge);animation:float var(--t) ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(40px,-60px) rotate(50deg)}}
+@media (prefers-reduced-motion:reduce){.shapes i{animation:none}}
+header,section{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);border-radius:22px;box-shadow:0 10px 30px rgba(0,70,40,.14)}
+header{max-width:1176px;margin:12px auto;padding:14px;text-align:center;border-bottom:4px solid var(--r)}
+h1,h2,h3{font-family:Amiri,serif;margin:4px 0;color:var(--g)}
+main{max-width:1200px;margin:auto;padding:0 12px 12px}
+section{padding:18px;margin-bottom:16px}
+#login{max-width:520px;margin:30px auto}
+#login label{flex:1 1 200px}
+textarea{font:inherit;border-radius:12px;border:1px solid var(--edge);padding:8px;width:100%}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--edge);border-radius:12px;background:rgba(255,255,255,.7);color:inherit;max-width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--g)}
+button{cursor:pointer;color:#fff;font-weight:700;background:linear-gradient(180deg,rgba(0,130,76,.92),rgba(0,85,50,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 14px rgba(0,90,50,.25);transition:transform .15s}
+button:hover{transform:translateY(-2px)}
+button.alt{color:var(--g);background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.4))}
+button:disabled{opacity:.5}
+.ic{display:inline-grid;place-items:center;width:28px;height:28px;margin-inline-end:6px;border-radius:9px;background:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 #fff;vertical-align:middle}
+nav,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:inline-flex;flex-direction:column;font-size:13px;gap:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:rgba(255,255,255,.5)}
+th,td{border:1px solid rgba(0,99,58,.25);padding:5px;text-align:center;font-size:13px}
+th{background:rgba(0,99,58,.14)}
+#entry td input,#entry td select{width:100%;min-width:100px}
+[hidden]{display:none!important}
+#report{display:none}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body>:not(#report){display:none!important}
+ #report{display:block;text-align:center}
+ thead{display:table-header-group} tr{break-inside:avoid}
+ .sign{display:flex;justify-content:flex-end;break-inside:avoid;margin-top:12px}
+}
+</style>
+</head>
+<body>
+<div class="shapes" aria-hidden="true"><i style="--s:220px;--x:5%;--y:12%;--c:#00a35c66;--t:14s;--br:50%"></i><i style="--s:150px;--x:80%;--y:8%;--c:#d8343f55;--t:11s;--br:30%"></i><i style="--s:110px;--x:60%;--y:55%;--c:#00a35c55;--t:9s;--br:50%"></i><i style="--s:260px;--x:-5%;--y:65%;--c:#d8343f33;--t:17s;--br:40%"></i><i style="--s:130px;--x:85%;--y:75%;--c:#00a35c66;--t:13s;--br:24%"></i></div>
+<main>
+<header><h2>التقرير الفصلي لنشاط المفتش</h2></header>
+<section>
+ <div class="bar"><a href="index.html"><button>🏠 الرئيسية</button></a><label>التقارير المحفوظة<select id="saved"></select></label><b id="who"></b></div>
+ <div class="bar" id="info"></div>
+</section>
+<div id="form"></div>
+<section><div class="bar"><button id="send">📤 إرسال التقرير</button><button id="pdf">📄 إصدار PDF</button><button class="alt" id="xls">📗 تصدير Excel</button></div></section>
+</main>
+<div id="report"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+function excel(name, sheets) {
+  if (!window.XLSX) return alert('تعذر تحميل مكتبة Excel، تحقق من الاتصال');
+  const wb = XLSX.utils.book_new();
+  wb.Workbook = {Views: [{RTL: true}]};
+  sheets.forEach(([title, data]) => {
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    ws['!cols'] = Array(12).fill({wch: 22});
+    XLSX.utils.book_append_sheet(wb, ws, title.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31));
+  });
+  XLSX.writeFile(wb, name + '.xlsx');
+}
+const $ = id => document.getElementById(id);
+const S = JSON.parse(sessionStorage.getItem('s') || 'null');
+if (!S) location.replace('index.html#report');
+const me = S?.me || {};
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const N = 'number', D = 'date';
+const INFO = [['year','السنة الدراسية'],['term','الفصل'],['name','المفتش'],['subject','المادة / الميدان'],['district','المقاطعة'],['schools','عدد المؤسسات',N],['teachers','العدد الإجمالي للمدرسين',N],['staff','العدد الإجمالي لبقية الموظفين',N]];
+const person = [['name','اسم ولقب الأستاذ أو الموظف'],['status','الوضعية الإدارية'],['date','التاريخ',D],['place','مكان العمل']];
+const visit = [['date','التاريخ',D],['school','المؤسسة']];
+const T = [
+ ['stats','إحصائيات عامة',[['area','البلدية / الدائرة'],['a','مرسمون',N],['b','متربصون',N],['c','متعاقدون: منصب شاغر',N],['d','متعاقدون: عطلة مرضية',N],['e','منهم أجانب',N]]],
+ ['training','التكوين: الأيام التربوية التكوينية',[['topic','الموضوع'],['org','المؤطر ومكان التكوين'],['date','التاريخ',D],['days','عدد الأيام',N],['kind','نوع العملية'],['count','عدد المشاركين',N],['group','رتبة المشاركين']]],
+ ['graded','تقارير التفتيش المنقطة',[...person,['mark','العلامة',N]]],
+ ['ungraded','تقارير التفتيش غير المنقطة (إرشاد وتوجيه)',[...person,['result','العلامة أو النتيجة']]],
+ ['confirm','التثبيت (الترسيم)',[['name','اللقب والاسم'],['date','التاريخ',D],['school','المؤسسة'],['result','النتيجة']]],
+ ['other','نشاطات أخرى',[['topic','الموضوع'],['org','الجهة المنظمة'],['place','المكان'],['date','التاريخ',D],['days','الأيام',N]]],
+ ['visits','زيارات المؤسسات',visit],
+ ['labs','زيارات المخابر',[...visit,['note','معلومات وملاحظات']],true],
+ ['shops','زيارات الورشات',[...visit,['note','معلومات وملاحظات']],true]
+];
+const X = [['special','عدد الزيارات الاستثنائية'],['notes','أهم الملاحظات المسجلة أثناء الزيارات'],['inquiry','التحقيقات وتقييم تطبيق الإصلاحات'],['ideas','الاقتراحات'],['summary','الخلاصة العامة'],['at','حرر بـ'],['on','بتاريخ']];
+const blank = () => ({info:{year:'2026-2027', term:'الأول', name:me.name}, rows:{}, text:{}, on:{}});
+let R = blank(), db, readonly = false;
+try { R = JSON.parse(sessionStorage.getItem('d_' + me.user)) || R; } catch (e) {}
+const keep = () => sessionStorage.setItem('d_' + me.user, JSON.stringify(R));
+
+async function api(action, data = {}) {
+  const j = await (await fetch(S.api, {method:'POST', body: JSON.stringify({action, token: me.token, ...data})})).json();
+  if (!j.ok) throw new Error(j.error);
+  return j;
+}
+const field = (g, k, l, t='text', v='') => `<label>${l}<input data-g="${g}" data-k="${k}" type="${t}" value="${esc(v)}"></label>`;
+function draw() {
+  $('info').innerHTML = INFO.map(([k,l,t]) => field('info', k, l, t, R.info[k])).join('');
+  $('form').innerHTML = T.map(([id,title,cols,opt]) => {
+    const head = opt ? `<label><span><input type="checkbox" data-on="${id}" ${R.on[id]?'checked':''}> إدراج ${title}</span></label>` : `<h3>${title}</h3>`;
+    if (opt && !R.on[id]) return `<section>${head}</section>`;
+    return `<section>${head}<div class="scroll"><table>` + (R.rows[id] ||= [{}]).map((o,i) =>
+      `<tr><td><div class="bar">${cols.map(([k,l,t='text']) => `<label>${l}<input data-s="${id}" data-i="${i}" data-k="${k}" type="${t}" value="${esc(o[k])}"></label>`).join('')}<button class="alt" data-del="${id}" data-i="${i}">✖</button></div></td></tr>`).join('') +
+      `</table></div><button class="alt" data-add="${id}">➕ إضافة سطر</button></section>`;
+  }).join('') + '<section>' + X.map(([k,l]) => ['special','at','on'].includes(k) ? field('text', k, l, k==='on'?D:k==='special'?N:'text', R.text[k]) :
+    `<label style="display:flex">${l}<textarea rows="4" data-g="text" data-k="${k}">${esc(R.text[k])}</textarea></label>`).join('') + '</section>';
+}
+document.addEventListener('input', e => {
+  const d = e.target.dataset;
+  if (d.g) R[d.g][d.k] = e.target.value;
+  else if (d.s) R.rows[d.s][d.i][d.k] = e.target.value;
+  else if (d.on) { R.on[d.on] = e.target.checked; draw(); }
+  keep();
+});
+$('form').onclick = e => {
+  const d = e.target.dataset;
+  if (d.add) R.rows[d.add].push({}); else if (d.del) R.rows[d.del].splice(d.i, 1); else return;
+  keep(); draw();
+};
+const filled = id => (T.find(t => t[0]===id)[3] && !R.on[id]) ? [] : (R.rows[id] || []).filter(o => Object.values(o).some(Boolean));
+async function load() {
+  db = await api('reports');
+  $('who').textContent = 'التخصص: ' + (db.spec || 'غير محدد');
+  $('saved').innerHTML = '<option value="">تقرير جديد / المسودة</option>' + db.reports.map((r,i) => `<option value="${i}">${esc(r.name)} | ${esc(r.year)} | الفصل ${esc(r.term)}</option>`).join('');
+}
+$('saved').onchange = () => {
+  const r = db.reports[$('saved').value];
+  if (!confirm('سيحل التقرير المختار محل ما في النموذج. متابعة؟')) return;
+  R = r ? JSON.parse(r.data) : blank();
+  readonly = !!r && r.owner !== me.user;
+  $('send').disabled = readonly;
+  if (!readonly) keep();
+  draw();
+};
+$('send').onclick = async () => {
+  if (!R.info.year || !R.info.term) return alert('أدخل السنة الدراسية والفصل');
+  $('send').disabled = true;
+  const flat = [...INFO.map(([k,l]) => ['معلومات عامة', l, R.info[k]]),
+    ...T.flatMap(([id,title,cols]) => filled(id).map(o => [title, ...cols.map(c => o[c[0]])])),
+    ...X.filter(([k]) => R.text[k]).map(([k,l]) => [l, R.text[k]])];
+  try { await api('saveReport', {report: R, flat}); await load(); alert('تم حفظ التقرير. إعادة الإرسال لنفس الفصل تحدّثه.'); }
+  catch (e) { alert(e.message); }
+  $('send').disabled = false;
+};
+$('pdf').onclick = () => {
+  const s = db?.settings || {}, i = R.info, owner = db?.reports[$('saved').value];
+  const table = (head, body) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const sum = o => ['a','b','c','d'].reduce((n,k) => n + (+o[k] || 0), 0);
+  const counts = [['زيارات الإرشاد والتوجيه', filled('ungraded').length], ['زيارات الترقية والمراقبة بعلامة', filled('graded').length], ['التثبيتات', filled('confirm').length], ['زيارات استثنائية', +R.text.special || 0]];
+  counts.push(['المجموع', counts.reduce((n,c) => n + c[1], 0)]);
+  $('report').innerHTML = `<h2>الجمهورية الجزائرية الديمقراطية الشعبية</h2><h3>وزارة التربية الوطنية</h3>
+   <div style="text-align:right;font-weight:700">مديرية التربية لولاية ${esc(s.wilaya)}<br>${esc(s.service || 'مصلحة التكوين والتفتيش')}<br>${esc(s.office ?? 'مكتب التكوين والتفتيش')}</div>
+   <h2>تقرير نشاط التفتيش الفصلي</h2><p>${INFO.map(([k,l]) => `<b>${l}:</b> ${esc(i[k])}`).join(' | ')}<br><b>تخصص المفتش:</b> ${esc(owner ? owner.spec : db?.spec)}</p>` +
+   T.map(([id,title,cols]) => {
+     const rows = filled(id);
+     if (!rows.length) return '';
+     let head = cols.map(c => c[1]), body = rows.map(o => cols.map(c => o[c[0]]));
+     if (id === 'stats') { head.push('المجموع'); body = body.map((r,n) => [...r, sum(rows[n])]); body.push(['المجموع', ...['a','b','c','d','e'].map(k => rows.reduce((t,o) => t + (+o[k] || 0), 0)), rows.reduce((t,o) => t + sum(o), 0)]); }
+     return `<h3>${title}</h3>` + table(head, body);
+   }).join('') + '<h3>جدول إحصائي للزيارات التفتيشية</h3>' + table(['أنواع التفتيش','العدد'], counts) +
+   X.slice(1,5).map(([k,l]) => R.text[k] ? `<h3>${l}</h3><p style="text-align:right;white-space:pre-wrap">${esc(R.text[k])}</p>` : '').join('') +
+   `<div class="sign"><div>حرر بـ ${esc(R.text.at)} في ${esc(R.text.on)}<br><b>المفتش</b><br>${esc(i.name)}<br><br><br></div></div>`;
+  window.print();
+};
+$('xls').onclick = () => excel('التقرير الفصلي ' + (R.info.name || ''), [
+  ['معلومات عامة', INFO.map(([k,l]) => [l, R.info[k] || ''])],
+  ...T.filter(([id]) => filled(id).length).map(([id,title,cols]) => [title, [cols.map(c => c[1]), ...filled(id).map(o => cols.map(c => c[2] === N && o[c[0]] ? Number(o[c[0]]) : o[c[0]] || ''))]]),
+  ['ملاحظات وخلاصة', X.map(([k,l]) => [l, R.text[k] || ''])]
+]);
+if (S) { draw(); load().catch(e => alert(e.message)); }
+</script>
+</body>
+</html>
