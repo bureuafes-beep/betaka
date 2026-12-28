@@ -59,7 +59,7 @@ th{background:rgba(0,99,58,.14)}
  <div class="bar"><label>اسم المستخدم<input id="u"></label><label>كلمة المرور<input id="p" type="password"></label><button id="go"><span class="ic" aria-hidden="true">🔑</span>دخول</button></div>
 </section>
 <div id="app" hidden>
- <div class="bar"><a href="report.html"><button>📊 التقرير الفصلي</button></a><b id="who"></b><button class="alt" onclick="sessionStorage.removeItem('s');location.href='index.html'"><span class="ic" aria-hidden="true">🚪</span>خروج</button></div>
+ <div class="bar"><a href="report.html"><button>📊 التقرير الفصلي</button></a><b id="who"></b><button class="alt" id="bell" hidden></button><button class="alt" onclick="sessionStorage.removeItem('s');location.href='index.html'"><span class="ic" aria-hidden="true">🚪</span>خروج</button></div>
  <section>
   <nav id="tabs"></nav>
   <div class="bar">
@@ -75,6 +75,7 @@ th{background:rgba(0,99,58,.14)}
   <small>تُعرض وتُطبع عمليات الموسم والفصل المحددين أعلاه.</small>
   <div class="scroll" id="list"></div>
  </section>
+ <section id="inbox" hidden></section>
  <section id="admin" hidden>
   <h3>التقرير الإحصائي الإجمالي</h3>
   <div class="bar"><label>الفترة<select id="scope"><option value="">الفصل المحدد أعلاه<option value="year">الموسم كاملا</select></label><button id="stats">📊 إصدار التقرير الإحصائي PDF</button></div>
@@ -113,7 +114,7 @@ function excel(name, sheets) {
   XLSX.writeFile(wb, name + '.xlsx');
 }
 // ▼▼ الصق رابط تطبيق الويب (المنتهي بـ /exec) بين علامتي التنصيص ▼▼
-const API = 'https://script.google.com/macros/s/AKfycbw0nHdGrJhwhSf4s16hF2WmUU3-ZzwwATo8LEPyRLDweULqc1BTnQ4SR184nVQg1zKekw/exec';
+const API = 'https://script.google.com/macros/s/AKfycbw5nkTtQI1qbb1kXdXYVQ7PRbOmorGNQfb_c5G_7jz0mnk7T9_ltiEEXvAVw4DSd_Y8Pg/exec';
 const TABS = ['ابتدائي','متوسط','ثانوي','التسيير الإداري والمالي','المديرية والإدارة المركزية'];
 const LEVELS = {[TABS[3]]:['جميع المستويات','ابتدائي','متوسط','ثانوي'], [TABS[4]]:['المديرية ونشاطات أخرى','الإدارة المركزية']};
 const COLS = [['spec','التخصص'],['topic','موضوع العملية'],['target','الفئة المستهدفة'],['m','ذ','number'],['f','إ','number'],['from','من','date'],['to','إلى','date'],['days','المدة (أيام)','number'],['place','مكان الإنجاز'],['supervision','التأطير']];
@@ -180,10 +181,26 @@ async function load() {
   drawSpecs($('nsp').value);
   drawList();
 }
+async function checkNotes(seen) {
+  const {notes} = await api('notes', {seen});
+  const n = notes.filter(x => !x.read).length;
+  $('bell').textContent = '🔔 الإشعارات' + (n ? ` (${n} جديد)` : '');
+  document.title = (n ? `(${n}) ` : '') + 'بطاقة المتابعة البيداغوجية';
+  $('inbox').innerHTML = '<h3>الإشعارات</h3>' + (notes.map(x => `<p>${x.read ? '' : '🔴 '}<small>${esc(x.time)}</small> ${esc(x.text)}</p>`).join('') || '<p>لا توجد إشعارات</p>');
+}
+$('bell').onclick = () => {
+  $('inbox').hidden = !$('inbox').hidden;
+  if (!$('inbox').hidden) checkNotes(false).then(() => api('notes', {seen: true})).then(() => { $('bell').textContent = '🔔 الإشعارات'; }).catch(e => alert(e.message));
+};
 async function enter() {
   $('login').hidden = true; $('app').hidden = false; $('admin').hidden = me.role !== 'admin';
   $('who').textContent = me.name;
   await load();
+  if (me.role === 'admin') {
+    $('bell').hidden = false;
+    const poll = () => { if ($('inbox').hidden) checkNotes(false).catch(() => {}); };
+    poll(); setInterval(poll, 60000);
+  }
   $('send').disabled = !allowed().length;
 }
 $('go').onclick = e => run(e.target, async () => {
