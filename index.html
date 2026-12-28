@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بطاقة المتابعة البيداغوجية</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#00633a;--r:#b3202a;--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.8)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Tajawal,sans-serif;color:#10261b;background:linear-gradient(135deg,#cfeadb,#eef6f1 50%,#f6d9d6) fixed}
+.shapes{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.shapes i{position:absolute;width:var(--s);height:var(--s);top:var(--y);left:var(--x);border-radius:var(--br,50%);background:linear-gradient(145deg,var(--c),transparent);border:1px solid var(--edge);animation:float var(--t) ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(40px,-60px) rotate(50deg)}}
+@media (prefers-reduced-motion:reduce){.shapes i{animation:none}}
+header,section{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);border-radius:22px;box-shadow:0 10px 30px rgba(0,70,40,.14)}
+header{max-width:1176px;margin:12px auto;padding:14px;text-align:center;border-bottom:4px solid var(--r)}
+h1,h2,h3{font-family:Amiri,serif;margin:4px 0;color:var(--g)}
+main{max-width:1200px;margin:auto;padding:0 12px 12px}
+section{padding:18px;margin-bottom:16px}
+#login{max-width:520px;margin:30px auto}
+#login label{flex:1 1 200px}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--edge);border-radius:12px;background:rgba(255,255,255,.7);color:inherit;max-width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--g)}
+button{cursor:pointer;color:#fff;font-weight:700;background:linear-gradient(180deg,rgba(0,130,76,.92),rgba(0,85,50,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 14px rgba(0,90,50,.25);transition:transform .15s}
+button:hover{transform:translateY(-2px)}
+button.alt{color:var(--g);background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.4))}
+button:disabled{opacity:.5}
+.ic{display:inline-grid;place-items:center;width:28px;height:28px;margin-inline-end:6px;border-radius:9px;background:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 #fff;vertical-align:middle}
+nav,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:inline-flex;flex-direction:column;font-size:13px;gap:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:rgba(255,255,255,.5)}
+th,td{border:1px solid rgba(0,99,58,.25);padding:5px;text-align:center;font-size:13px}
+th{background:rgba(0,99,58,.14)}
+#entry td input,#entry td select{width:100%;min-width:100px}
+[hidden]{display:none!important}
+#report{display:none}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body>:not(#report){display:none!important}
+ #report{display:block;text-align:center}
+ thead{display:table-header-group} tr{break-inside:avoid}
+ .sign{display:flex;justify-content:flex-end;break-inside:avoid;margin-top:12px}
+}
+</style>
+</head>
+<body>
+<div class="shapes" aria-hidden="true"><i style="--s:220px;--x:5%;--y:12%;--c:#00a35c66;--t:14s;--br:50%"></i><i style="--s:150px;--x:80%;--y:8%;--c:#d8343f55;--t:11s;--br:30%"></i><i style="--s:110px;--x:60%;--y:55%;--c:#00a35c55;--t:9s;--br:50%"></i><i style="--s:260px;--x:-5%;--y:65%;--c:#d8343f33;--t:17s;--br:40%"></i><i style="--s:130px;--x:85%;--y:75%;--c:#00a35c66;--t:13s;--br:24%"></i></div>
+<header><h2>الجمهورية الجزائرية الديمقراطية الشعبية</h2><h3>وزارة التربية الوطنية</h3><div id="dirTitle">بطاقة المتابعة البيداغوجية</div></header>
+<main>
+<section id="login">
+ <h3>تسجيل الدخول</h3>
+ <div class="bar"><label>اسم المستخدم<input id="u"></label><label>كلمة المرور<input id="p" type="password"></label><button id="go"><span class="ic" aria-hidden="true">🔑</span>دخول</button></div>
+</section>
+<div id="app" hidden>
+ <div class="bar"><b id="who"></b><button class="alt" onclick="location.reload()"><span class="ic" aria-hidden="true">🚪</span>خروج</button></div>
+ <section>
+  <nav id="tabs"></nav>
+  <div class="bar">
+   <label>الموسم الدراسي<input id="year" value="2026-2027"></label>
+   <label>الفصل<select id="term"><option>الأول<option selected>الثاني<option>الثالث</select></label>
+  </div>
+  <div class="scroll"><table id="entry"></table></div>
+  <div class="bar"><button class="alt" id="addRow"><span class="ic" aria-hidden="true">➕</span>إضافة عملية</button><button id="send"><span class="ic" aria-hidden="true">📤</span>إرسال العمليات</button></div>
+ </section>
+ <section>
+  <h3>العمليات المسجلة</h3>
+  <div class="bar"><select id="fTab"></select><select id="fOwner"></select><button id="pdf"><span class="ic" aria-hidden="true">📄</span>إصدار PDF</button><span id="sum"></span></div>
+  <small>تُعرض وتُطبع عمليات الموسم والفصل المحددين أعلاه.</small>
+  <div class="scroll" id="list"></div>
+ </section>
+ <section id="admin" hidden>
+  <h3>إعدادات مدير النظام</h3>
+  <div class="bar">
+   <label>الولاية (المديرية المعنية)<input id="wilaya"></label>
+   <label>المصلحة<select id="service"><option>مصلحة التكوين والتفتيش<option>مصلحة المستخدمين والتفتيش</select></label>
+  <label>المكتب (تحت المصلحة)<select id="office"><option value="مكتب التكوين والتفتيش">مكتب التكوين والتفتيش<option value="">بدون مكتب</select></label>
+  <button id="saveSet"><span class="ic" aria-hidden="true">💾</span>حفظ الإعدادات</button>
+  </div>
+  <h3>حسابات المفتشين</h3>
+  <div class="bar">
+   <label>اسم المستخدم<input id="nu"></label><label>الاسم واللقب<input id="nn"></label>
+   <label>كلمة المرور<input id="np" type="password" placeholder="8 أحرف"></label>
+   <label>المرحلة التعليمية<select id="ns"></select></label>
+   <label>الحالة<select id="na"><option value="1">مفعّل<option value="0">معطّل</select></label>
+   <button id="saveUser"><span class="ic" aria-hidden="true">👤</span>حفظ الحساب</button>
+  </div>
+  <div id="users"></div>
+ </section>
+</div>
+</main>
+<div id="report"></div>
+<script>
+// ▼▼ الصق رابط تطبيق الويب (المنتهي بـ /exec) بين علامتي التنصيص ▼▼
+const API = 'https://script.google.com/macros/s/AKfycbymnsEI53iu0KHoN1HZyG72DJZt_1eFw5ZcC-3dK6IR_QE1huF25l58getBhsRkUuYM5w/exec';
+const TABS = ['ابتدائي','متوسط','ثانوي','التسيير الإداري والمالي','المديرية والإدارة المركزية'];
+const LEVELS = {[TABS[3]]:['جميع المستويات','ابتدائي','متوسط','ثانوي'], [TABS[4]]:['المديرية ونشاطات أخرى','الإدارة المركزية']};
+const COLS = [['spec','التخصص'],['topic','موضوع العملية'],['target','الفئة المستهدفة'],['m','ذ','number'],['f','إ','number'],['from','من','date'],['to','إلى','date'],['days','المدة (أيام)','number'],['place','مكان الإنجاز'],['supervision','التأطير']];
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const opts = (a, all) => (all ? `<option value="">${all}</option>` : '') + a.map(x => `<option>${esc(x)}</option>`).join('');
+let me, db, tab = TABS[0];
+const allowed = () => me.role === 'admin' || me.stage === 'الكل' ? TABS : TABS.filter(t => t === me.stage);
+const drafts = {};
+
+async function api(action, data = {}) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)) throw new Error('الخدمة غير مهيأة بعد، اتصل بمدير النظام');
+  const r = await fetch(API, {method:'POST', body: JSON.stringify({action, token: me?.token, ...data})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j;
+}
+async function run(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { alert(e.message); }
+  btn.disabled = false;
+}
+function drawEntry() {
+  if (!allowed().length) { $('tabs').textContent = 'لم يحدد مدير النظام مرحلتك بعد'; $('entry').innerHTML = ''; return; }
+  if (!allowed().includes(tab)) tab = allowed()[0];
+  $('tabs').innerHTML = allowed().map(t => `<button class="${t===tab?'':'alt'}" data-t="${t}">${t}</button>`).join('');
+  const list = drafts[tab] ||= [{}], lv = LEVELS[tab];
+  $('entry').innerHTML = '<tr>' + (lv ? '<th>المستوى / الجهة</th>' : '') + COLS.map(c => `<th>${c[1]}</th>`).join('') + '<th></th></tr>' +
+    list.map((o, i) => `<tr data-i="${i}">` + (lv ? `<td><select data-k="level">${lv.map(l => `<option ${o.level===l?'selected':''}>${l}</option>`).join('')}</select></td>` : '') +
+      COLS.map(([k,l,t='text']) => `<td><input data-k="${k}" type="${t}" min="0" aria-label="${l}" value="${esc(o[k])}"></td>`).join('') +
+      '<td><button class="alt" data-x>حذف</button></td></tr>').join('');
+}
+function shown() {
+  return db.records.filter(r => r.year === $('year').value.trim() && r.term === $('term').value &&
+    (!$('fTab').value || r.tab === $('fTab').value) && (!$('fOwner').value || r.owner === $('fOwner').value));
+}
+const total = a => a.reduce((s, r) => s + (+r.m || 0) + (+r.f || 0), 0);
+function table(rs, del) {
+  return '<table><thead><tr><th>المستوى</th>' + COLS.map(c => `<th>${c[1]}</th>`).join('') + (del ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    rs.map(r => `<tr><td>${esc(r.level)}</td>` + COLS.map(c => `<td>${esc(r[c[0]])}</td>`).join('') +
+      (del ? `<td><button class="alt" data-del="${esc(r.id)}">حذف</button></td>` : '') + '</tr>').join('') + '</tbody></table>';
+}
+function drawList() {
+  const rs = shown();
+  $('list').innerHTML = rs.length ? table(rs, true) : '<p>لا توجد عمليات. أضف عملية أو غيّر الموسم والفصل.</p>';
+  $('sum').textContent = `مجموع العمليات: ${rs.length} | مجموع المستفيدين: ${total(rs)}`;
+}
+async function load() {
+  db = await api('get');
+  me.stage = db.stage;
+  const chosen = $('fTab').value;
+  $('fTab').innerHTML = opts(allowed(), 'كل المراحل المسندة');
+  $('fTab').value = chosen;
+  drawEntry();
+  const s = db.settings, dir = 'مديرية التربية لولاية : ' + (s.wilaya || '....');
+  $('dirTitle').textContent = dir;
+  $('wilaya').value = s.wilaya || '';
+  if (s.service) $('service').value = s.service;
+  if (s.office !== undefined) $('office').value = s.office;
+  const keep = $('fOwner').value;
+  $('fOwner').innerHTML = '<option value="">كل المفتشين</option>' + db.users.map(u => `<option value="${esc(u.user)}">${esc(u.name)}</option>`).join('');
+  $('fOwner').value = keep; $('fOwner').hidden = me.role !== 'admin';
+  $('users').innerHTML = db.users.map(u => `<button class="alt" data-u="${esc(u.user)}">${esc(u.name)} — ${esc(u.stage || 'دون مرحلة')} (${u.active==='1'?'مفعّل':'معطّل'})</button> `).join('');
+  drawList();
+}
+$('go').onclick = e => run(e.target, async () => {
+  me = await api('login', {user: $('u').value.trim(), pass: $('p').value});
+  $('login').hidden = true; $('app').hidden = false; $('admin').hidden = me.role !== 'admin';
+  $('who').textContent = me.name;
+  await load();
+  $('send').disabled = !allowed().length;
+});
+$('ns').innerHTML = opts(TABS, 'اختر المرحلة') + '<option value="الكل">جميع المراحل</option>';
+$('tabs').onclick = e => { if (e.target.dataset.t) { tab = e.target.dataset.t; drawEntry(); } };
+$('entry').oninput = e => { const tr = e.target.closest('tr'); drafts[tab][tr.dataset.i][e.target.dataset.k] = e.target.value; };
+$('entry').onclick = e => { if ('x' in e.target.dataset) { drafts[tab].splice(e.target.closest('tr').dataset.i, 1); drawEntry(); } };
+$('addRow').onclick = () => { drafts[tab].push({...drafts[tab].at(-1), topic: ''}); drawEntry(); };
+$('send').onclick = e => run(e.target, async () => {
+  const items = drafts[tab].map(o => ({...o, tab, level: o.level || (LEVELS[tab] ? LEVELS[tab][0] : tab), year: $('year').value.trim(), term: $('term').value}));
+  if (!items.length || items.some(o => !o.topic || !o.from || !o.to || o.to < o.from)) throw new Error('لكل عملية موضوع وتاريخان، ولا يسبق تاريخ النهاية تاريخ البداية');
+  await api('add', {items});
+  drafts[tab] = [{}]; drawEntry(); await load(); alert('تم إرسال العمليات');
+});
+['year','term','fTab','fOwner'].forEach(i => $(i).onchange = () => db && drawList());
+$('list').onclick = e => { const id = e.target.dataset.del; if (id && confirm('حذف هذه العملية؟')) run(e.target, async () => { await api('del', {id}); await load(); }); };
+$('saveSet').onclick = e => run(e.target, async () => { await api('settings', {values: {wilaya: $('wilaya').value.trim(), service: $('service').value, office: $('office').value}}); await load(); alert('تم الحفظ'); });
+$('users').onclick = e => { const u = db.users.find(x => x.user === e.target.dataset.u); if (u) { $('nu').value = u.user; $('nn').value = u.name; $('na').value = u.active; $('ns').value = u.stage || ''; } };
+$('saveUser').onclick = e => run(e.target, async () => {
+  await api('user', {user: $('nu').value.trim(), name: $('nn').value.trim(), pass: $('np').value, active: $('na').value, stage: $('ns').value});
+  $('np').value = ''; await load(); alert('تم حفظ الحساب');
+});
+$('pdf').onclick = async () => {
+  const s = db.settings, rs = shown();
+  if (!rs.length) return alert('لا توجد عمليات للطباعة');
+  $('report').innerHTML = `<h2>الجمهورية الجزائرية الديمقراطية الشعبية</h2><h3>وزارة التربية الوطنية</h3>
+     <div style="text-align:right;font-weight:700">مديرية التربية لولاية ${esc(s.wilaya)}<br>${esc(s.service || 'مصلحة التكوين والتفتيش')}<br>${esc(s.office ?? 'مكتب التكوين والتفتيش')}</div>
+     <h2>بطاقة المتابعة البيداغوجية حسب مخطط التكوين الولائي</h2><h3>الفصل ${esc($('term').value)} من الموسم الدراسي ${esc($('year').value)}</h3>` +
+    TABS.map(t => { const a = rs.filter(r => r.tab === t); return a.length ? `<h3>${t}</h3>${table(a)}<p>مجموع العمليات: ${a.length} | مجموع المستفيدين: ${total(a)}</p>` : ''; }).join('') +
+    `<div class="sign"><div>${esc(s.wilaya)} في: ${new Date().toLocaleDateString('en-GB')}<br><b>مدير التربية</b></div></div>`;
+  window.print();
+};
+</script>
+</body>
+</html>
